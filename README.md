@@ -32,7 +32,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-1. **API key:** copy `.env.example` to `.env` and set `GOOGLE_API_KEY` (Google AI Studio). Never commit it.
+1. **API key:** set `GOOGLE_API_KEY` (Google AI Studio).
    If the key is missing, the app asks for it and keeps it in memory for that session only.
 2. **Tesseract OCR (system program, optional but recommended):**
    Windows: UB Mannheim installer (https://github.com/UB-Mannheim/tesseract/wiki), default path is auto-detected
@@ -78,7 +78,7 @@ Offline self-check (no API key needed): `python smoke_test.py`
 
 - OCR quality depends on the image; vision output can also be wrong. Treat extracted codes and values as observations to confirm.
 - Retrieval covers 27 short sections, so Precision@K / Recall@K / MRR comparisons are small-sample. The UI lets you compare modes, but the formal 12-case evaluation log is not automated here.
-- Chat memory is in-memory per browser session; restarting the server clears it. Uploaded photos are kept in `uploads/` (git-ignored) until you delete them.
+- Chat memory is in-memory per browser session; restarting the server clears it.
 - Gemini is proprietary: free-tier quotas and rate limits apply (the app shows a clear message when they are hit).
 - Not for real operations. SOP-01: the assistant is not a maintenance authority.
 
@@ -98,17 +98,3 @@ tower_agent/
   system.py                wiring
 Tower_Site_Workshop/       knowledge_base/, data/, images/ from the starter pack
 ```
-
-## Deployment (Streamlit Community Cloud)
-
-1. Push this folder to a GitHub repository (the `.gitignore` keeps `.env`, `uploads/` and `.streamlit/secrets.toml` out).
-   `requirements.txt` (Python packages) and `packages.txt` (system package `tesseract-ocr`) must be in the repo root.
-2. Go to https://share.streamlit.io, **Create app**, choose the repo, branch and `app.py` as the main file.
-3. **Advanced settings:** Python version **3.11**, and in **Secrets** add `GOOGLE_API_KEY = "your_key_here"`.
-4. Deploy and open the link. The first start takes a few minutes (installing packages, building the index, and
-   downloading the reranker on the first advanced search).
-
-Notes: free apps sleep after inactivity (open the link once before sharing it, and expect a cold start); the shared API
-key is used by every visitor, so use a dedicated key with a low quota. If the build runs out of memory or time, delete the
-`sentence-transformers` line from `requirements.txt`: the app then falls back to hybrid search without reranking and says so
-in the sidebar. A `Dockerfile` is included for container hosts (Hugging Face Docker Space, Render, Cloud Run); it is untested.
